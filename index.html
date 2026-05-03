@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desarma tu Corazón: Renuévalo con el Espíritu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif'],
+                        bible: ['Lora', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        :root {
+            --bg-main: #fffcfc;
+            --bg-overlay: rgba(255, 252, 252, 0.92);
+            --text-title: #2d0a10;
+            --text-body: #5a4145;
+            --card-bg: #ffffff;
+            --card-border: #fee2e2;
+            --accent: #be123c;
+            --accent-light: rgba(190, 18, 60, 0.08);
+            --gold: #d97706;
+        }
+
+        .dark {
+            --bg-main: #0c0204;
+            --bg-overlay: rgba(12, 2, 4, 0.95);
+            --text-title: #ffe4e6;
+            --text-body: #fbafba;
+            --card-bg: #1a0408;
+            --card-border: #4c0519;
+            --accent: #f43f5e;
+            --accent-light: rgba(244, 63, 94, 0.15);
+            --gold: #fbbf24;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-body);
+            overflow-x: hidden;
+            transition: all 0.4s ease;
+            line-height: 1.8;
+        }
+
+        h1, h2, h3, h4, .font-heading { font-family: 'Outfit', sans-serif; color: var(--text-title); }
+        .bible-font { font-family: 'Lora', serif; }
+
+        /* Puzzle Background Decorations */
+        .puzzle-bg {
+            position: fixed;
+            z-index: -1;
+            opacity: 0.05;
+            pointer-events: none;
+            animation: float-bg 12s infinite ease-in-out;
+            transition: opacity 0.5s ease;
+        }
+        .dark .puzzle-bg { 
+            opacity: 0.04; 
+            mix-blend-mode: screen;
+            filter: brightness(1.5) saturate(0.5);
+        }
+
+        @keyframes float-bg {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(15px, -20px) rotate(5deg); }
+            66% { transform: translate(-10px, 15px) rotate(-3deg); }
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 40px;
+            box-shadow: 0 10px 30px -10px rgba(190, 18, 60, 0.1);
+            position: relative;
+        }
+
+        /* Puzzle Piece Badge */
+        .puzzle-badge {
+            display: inline-flex;
+            align-items: center;
+            background: var(--accent-light);
+            color: var(--accent);
+            padding: 6px 16px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            position: relative;
+            margin-bottom: 1rem;
+        }
+        .puzzle-badge::after {
+            content: '';
+            position: absolute;
+            right: -8px; top: 50%;
+            transform: translateY(-50%);
+            width: 16px; height: 16px;
+            background: var(--accent-light);
+            border-radius: 50%;
+        }
+
+        .moment-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 0.8s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+        .moment-section.active { display: block; opacity: 1; transform: translateY(0); }
+
+        /* Jigsaw Heart Styles */
+        .puzzle-piece {
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+        .puzzle-piece:hover { transform: scale(1.05) translateY(-5px); }
+        .puzzle-piece.active { transform: scale(1.1) translateY(-10px); fill-opacity: 1; stroke-width: 2px; }
+
+        @keyframes piecePulse {
+            0% { transform: translate(0, 0); }
+            50% { transform: translate(0, -8px); }
+            100% { transform: translate(0, 0); }
+        }
+        .floating-piece { animation: piecePulse 4s infinite ease-in-out; }
+
+        /* Overlay */
+        #stageOverlay {
+            position: absolute; inset: 0; z-index: 50;
+            background: rgba(255, 252, 252, 0.98);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: none; flex-direction: column;
+            padding: 2rem 2rem 0 2rem; border-radius: 40px;
+            animation: overlayFade 0.5s ease;
+        }
+        @keyframes overlayFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .verse-accordion {
+            background: white; border-radius: 24px;
+            border: 1px solid var(--card-border);
+            margin-bottom: 0.75rem; overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        .verse-accordion.open { border-color: var(--accent); box-shadow: 0 10px 25px var(--accent-light); }
+        .verse-header { padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .verse-body { max-height: 0; opacity: 0; transition: all 0.6s ease; padding: 0 1.5rem; }
+        .verse-accordion.open .verse-body { max-height: 2000px; opacity: 1; padding-bottom: 2rem; }
+
+        .btn-primary {
+            background: var(--accent); color: white; border-radius: 28px; font-weight: 800;
+            padding: 1.5rem; width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+            transition: all 0.3s ease; box-shadow: 0 15px 30px var(--accent-light);
+            position: relative; overflow: hidden;
+        }
+        /* Puzzle-like notch on button */
+        .btn-primary::before {
+            content: '';
+            position: absolute; left: -10px; top: 50%; transform: translateY(-50%);
+            width: 20px; height: 20px; background: var(--bg-main); border-radius: 50%;
+        }
+
+        .progress-indicator { position: fixed; top: 0; left: 0; height: 4px; background: var(--accent); z-index: 2000; transition: width 0.4s ease; }
+        .safe-bottom { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .text-justify { text-align: justify; text-justify: inter-word; }
+
+        /* Hotspot Labels - Floating over puzzle */
+        .hotspot-container {
+            position: absolute;
+            z-index: 20;
+            pointer-events: none;
+        }
+        .hotspot-label {
+            background: white;
+            padding: 8px 16px;
+            border-radius: 24px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--accent);
+            box-shadow: 0 10px 25px rgba(190, 18, 60, 0.15);
+            white-space: nowrap;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .hotspot-label::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px var(--accent-light);
+        }
+        .hotspot-label:hover {
+            transform: scale(1.1) translateY(-5px);
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 15px 30px var(--accent-light);
+        }
+        .hotspot-label:hover::before {
+            background: white;
+            box-shadow: 0 0 0 4px rgba(255,255,255,0.2);
+        }
+
+        .dark .hotspot-label {
+            background: var(--card-bg);
+            border-color: var(--card-border);
+            color: var(--text-title);
+        }
+    </style>
+</head>
+<body class="antialiased pb-32">
+
+    <!-- Atmospheric Realistic Puzzle Pieces -->
+    <svg class="puzzle-bg top-10 left-[5%] w-32 h-32" style="animation-delay: 0s;" viewBox="0 0 100 100"><path d="M20,20 H40 A10,10 0 1,1 60,20 H80 V40 A10,10 0 1,1 80,60 V80 H60 A10,10 0 1,0 40,80 H20 V60 A10,10 0 1,0 20,40 Z" fill="currentColor"/></svg>
+    <svg class="puzzle-bg top-[25%] right-[2%] w-48 h-48 text-rose-600" style="animation-delay: -2s; transform: rotate(45deg);" viewBox="0 0 100 100"><path d="M20,20 H80 V40 A10,10 0 1,1 80,60 V80 H60 A10,10 0 1,0 40,80 H20 Z" fill="currentColor"/></svg>
+    <svg class="puzzle-bg top-[50%] left-[-5%] w-56 h-56 text-amber-500" style="animation-delay: -4s; transform: rotate(-20deg);" viewBox="0 0 100 100"><path d="M20,20 H40 A10,10 0 1,1 60,20 H80 V80 H20 V60 A10,10 0 1,0 20,40 Z" fill="currentColor"/></svg>
+    <svg class="puzzle-bg bottom-[10%] left-[10%] w-40 h-40 text-blue-600" style="animation-delay: -6s;" viewBox="0 0 100 100"><path d="M20,20 H40 A10,10 0 1,1 60,20 H80 V40 A10,10 0 1,1 80,60 V80 H60 A10,10 0 1,0 40,80 H20 V60 A10,10 0 1,0 20,40 Z" fill="currentColor"/></svg>
+    <svg class="puzzle-bg bottom-[30%] right-[5%] w-36 h-36" style="animation-delay: -8s; transform: rotate(110deg);" viewBox="0 0 100 100"><path d="M20,20 H80 V40 A10,10 0 1,1 80,60 V80 H20 Z" fill="currentColor"/></svg>
+    <svg class="puzzle-bg top-[70%] right-[-10%] w-64 h-64 text-purple-600" style="animation-delay: -3s; opacity: 0.02;" viewBox="0 0 100 100"><path d="M20,20 H40 A10,10 0 1,1 60,20 H80 V40 A10,10 0 1,1 80,60 V80 H60 A10,10 0 1,0 40,80 H20 V60 A10,10 0 1,0 20,40 Z" fill="currentColor"/></svg>
+    <svg class="puzzle-bg top-[15%] left-[40%] w-24 h-24 opacity-5" style="animation-delay: -5s;" viewBox="0 0 100 100"><path d="M20,20 H80 V80 H60 A10,10 0 1,0 40,80 H20 V60 A10,10 0 1,0 20,40 Z" fill="currentColor"/></svg>
+
+    <div id="progressBar" class="progress-indicator" style="width: 15%"></div>
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-[100] glass-card rounded-none border-t-0 border-x-0 bg-white/80 backdrop-blur-lg">
+        <div class="max-w-md mx-auto px-6 py-5 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 rounded-2xl bg-rose-600 flex items-center justify-center text-white shadow-lg">
+                    <!-- Puzzle Piece Icon -->
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M20,10V6h-4c0-2.21-1.79-4-4-4S8,3.79,8,6H4v4c2.21,0,4,1.79,4,4s-1.79,4-4,4v4h4c0-2.21,1.79-4,4-4s4,1.79,4,4h4v-4 c-2.21,0-4-1.79-4-4S17.79,10,20,10z"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-tight leading-none uppercase">Desarma tu Corazón</h1>
+                    <p class="text-[9px] text-rose-600 font-extrabold uppercase tracking-widest mt-1">Renuévalo con el Espíritu</p>
+                </div>
+            </div>
+            <button onclick="toggleTheme()" class="w-10 h-10 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-600 transition-all">
+                <svg id="themeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 11H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-6 pt-28 space-y-12">
+
+        <!-- INTRO -->
+        <section id="moment-intro" class="moment-section active">
+            <div class="glass-card overflow-hidden mb-10">
+                <div class="relative h-64 overflow-hidden">
+                    <video id="introVideo" autoplay loop playsinline class="w-full h-full object-cover">
+                        <source src="https://i.imgur.com/q4eqahG.mp4" type="video/mp4">
+                    </video>
+                    <!-- Sound Toggle Button -->
+                    <button onclick="toggleSound()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/20 backdrop-blur-md border border-white/20 flex items-center justify-center text-white z-20 hover:bg-black/40 transition-all">
+                        <svg id="soundIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path><path id="soundWave" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H13" class="hidden"></path></svg>
+                    </button>
+                    <div class="absolute inset-0 bg-gradient-to-t from-rose-950/80 to-transparent flex flex-col justify-end p-8">
+                        <div class="puzzle-badge bg-rose-600 text-white">Introducción</div>
+                        <h2 class="text-white text-3xl font-black leading-none mb-1">Desarma tu Corazón</h2>
+                        <p class="text-rose-200 text-[10px] font-bold uppercase tracking-widest mb-4">Renuévalo con el Espíritu</p>
+                        <div class="flex items-center gap-2 pt-2 border-t border-white/10">
+                            <div class="w-6 h-6 rounded-full bg-rose-500/30 flex items-center justify-center">
+                                <svg class="w-3 h-3 text-rose-200" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg>
+                            </div>
+                            <span class="text-white text-[11px] font-bold tracking-wide">Leidy Viviana Toro</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-8 space-y-6 text-center">
+                    <p class="text-slate-600 dark:text-rose-100/70 text-sm leading-relaxed text-justify">
+                        A veces para renovar algo, primero debemos desarmarlo. Este devocional te invita a examinar las piezas de tu corazón ante Dios para permitir que Su Espíritu las restaure una a una.
+                    </p>
+                    <button onclick="showMoment(1)" class="btn-primary">Iniciar Desarme</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- DÍA 1: MOMENTO 01 -->
+        <section id="moment-1" class="moment-section">
+            <div class="space-y-10">
+                <div class="text-center">
+                    <div class="puzzle-badge">Día 1 • Momento 01</div>
+                    <h2 class="text-4xl font-black mt-2">La Pieza Central</h2>
+                </div>
+                <div class="glass-card p-10 border-l-[6px] border-rose-600 bg-rose-50/20">
+                    <p class="text-[10px] font-black text-rose-600 uppercase mb-4 tracking-widest">Proverbios 4:23 (NTV)</p>
+                    <p class="bible-font text-2xl italic leading-relaxed text-rose-900 dark:text-rose-100">«Sobre todas las cosas <span class="text-rose-600 dark:text-rose-400 font-bold">cuida tu corazón</span>, porque este determina el rumbo de tu vida».</p>
+                </div>
+                <div class="text-slate-700 dark:text-rose-100/80 text-justify space-y-6">
+                    <p>El corazón es la pieza que sostiene todo lo demás. Si esta pieza está dañada, el resto del diseño colapsa.</p>
+                    <div class="bg-rose-950 text-white p-8 rounded-[40px] shadow-2xl">
+                        <p class="text-[10px] font-black text-rose-300 uppercase mb-3">Reflexión</p>
+                        <p class="text-sm italic opacity-90 leading-relaxed">¿Cuál es la pieza de tu vida que más intentas esconder de Dios? Él quiere desarmar esa parte para sanarla hoy.</p>
+                    </div>
+                </div>
+                <button onclick="showMoment(2)" class="btn-primary">Siguiente Pieza</button>
+            </div>
+        </section>
+
+        <!-- DÍA 2: MOMENTO 02 -->
+        <section id="moment-2" class="moment-section">
+            <div class="space-y-10">
+                <div class="text-center">
+                    <div class="puzzle-badge" style="background-color: #fef3c7; color: #d97706;">Día 2 • Momento 02</div>
+                    <h2 class="text-4xl font-black mt-2">El Tesoro Hablado</h2>
+                </div>
+                <div class="glass-card p-10 border-l-[6px] border-amber-500 bg-amber-50/20">
+                    <p class="text-[10px] font-black text-amber-600 dark:text-amber-400 uppercase mb-4 tracking-widest">Lucas 6:45 (NTV)</p>
+                    <p class="bible-font text-xl italic leading-relaxed text-slate-800 dark:text-rose-50">«Una persona buena produce cosas buenas del <span class="text-rose-600 dark:text-rose-400 font-bold">tesoro de su buen corazón</span>...»</p>
+                </div>
+                <div class="glass-card p-10 space-y-6">
+                    <p class="text-slate-600 dark:text-rose-100/70 text-sm text-justify">Tus palabras revelan las piezas que están sueltas en tu interior. Si el tesoro está renovado, tus palabras serán el pegamento que sane a otros.</p>
+                    <textarea class="w-full bg-amber-50/50 dark:bg-white/5 border-b-2 border-amber-200 dark:border-amber-900 p-4 outline-none rounded-2xl text-sm" rows="3" placeholder="¿Qué piezas has revelado en tus palabras hoy?"></textarea>
+                </div>
+                <button onclick="showMoment(3)" class="btn-primary">Siguiente Pieza</button>
+            </div>
+        </section>
+
+        <!-- DÍA 3: MOMENTO 03 -->
+        <section id="moment-3" class="moment-section">
+            <div class="space-y-10">
+                <div class="text-center">
+                    <div class="puzzle-badge">Día 3 • Momento 03</div>
+                    <h2 class="text-4xl font-black mt-2">Grietas y Sanidad</h2>
+                </div>
+                <div class="glass-card p-10 border-l-[6px] border-rose-600 bg-rose-50/20">
+                    <p class="text-[10px] font-black text-rose-600 dark:text-rose-400 uppercase mb-4 tracking-widest">Salmo 139:23 (NTV)</p>
+                    <p class="bible-font text-xl italic leading-relaxed text-rose-900 dark:text-rose-100">«Examíname, oh Dios, y conoce mi <span class="text-rose-600 dark:text-rose-400 font-bold">corazón</span>; pruébame y conoce los pensamientos que me inquietan».</p>
+                </div>
+                <div class="glass-card p-8 bg-slate-900 text-white">
+                    <p class="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-4">Marcos 7:21-23 (NTV)</p>
+                    <p class="bible-font text-lg italic opacity-90 leading-relaxed">«Pues de adentro, del corazón de la persona, salen los malos pensamientos... todas estas vilezas provienen de adentro; esas son las que los contaminan».</p>
+                </div>
+                <button onclick="showMoment(4)" class="btn-primary">Siguiente Pieza</button>
+            </div>
+        </section>
+
+        <!-- DÍA 4: MOMENTO 04 - EL TRASPLANTE -->
+        <section id="moment-4" class="moment-section">
+            <div class="space-y-8">
+                <div class="text-center">
+                    <div class="puzzle-badge" style="background-color: #fce7f3; color: #be123c;">Día 4 • Momento 04</div>
+                    <h2 class="text-4xl font-black mt-2 leading-none">Un Corazón Nuevo</h2>
+                </div>
+
+                <div class="glass-card overflow-hidden">
+                    <div class="bg-rose-600 p-4 text-white text-center font-bold text-[10px] uppercase tracking-[0.3em]">La Analogía del Trasplante</div>
+                    <div class="p-8 space-y-6">
+                        <div class="grid grid-cols-1 gap-6">
+                            <div class="p-6 rounded-[32px] bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 relative">
+                                <span class="absolute -top-3 left-8 px-4 py-1 bg-slate-800 dark:bg-rose-900 text-white text-[9px] font-black rounded-full uppercase tracking-widest">Físico</span>
+                                <p class="text-xs text-slate-600 dark:text-rose-100/60 leading-relaxed italic">"Cuando alguien necesita un trasplante físico, su corazón está fallando y morirá si no es reemplazado. Un cirujano capaz es esencial, y para que esa persona viva, alguien más debe morir."</p>
+                            </div>
+                            <div class="p-6 rounded-[32px] bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-900/30 relative">
+                                <span class="absolute -top-3 left-8 px-4 py-1 bg-rose-600 text-white text-[9px] font-black rounded-full uppercase tracking-widest">Espiritual</span>
+                                <p class="text-xs text-rose-900 dark:text-rose-100 leading-relaxed italic">"De la misma manera, el corazón que falla espiritualmente debe ser reemplazado por un corazón próspero. Dios es el cirujano y Jesús dio Su vida por la tuya."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-10 border-l-[6px] border-rose-600 bg-rose-50/20">
+                    <p class="text-[10px] font-black text-rose-600 dark:text-rose-400 uppercase mb-4 tracking-widest">Ezequiel 36:26 (NTV)</p>
+                    <p class="bible-font text-2xl italic leading-relaxed text-rose-900 dark:text-rose-50">«Les daré un <span class="text-rose-600 dark:text-rose-400 font-bold">corazón nuevo</span> y pondré un espíritu nuevo dentro de ustedes. Les quitaré ese terco corazón de piedra y les daré un corazón tierno y receptivo».</p>
+                </div>
+
+                <div class="glass-card p-8 space-y-6 bg-slate-900 text-white rounded-[40px] shadow-2xl">
+                    <h3 class="text-rose-400 font-black uppercase text-[10px] tracking-[0.3em]">Cirugía del Alma</h3>
+                    <p class="text-sm opacity-80 leading-relaxed text-justify">Para recibir Su vida abundante, debes permitirle que haga cirugía en tu corazón. Debes entregar lo que está muriendo y confiar en Él.</p>
+                    
+                    <div class="space-y-5 pt-4">
+                        <div class="space-y-2">
+                            <label class="text-[9px] font-black text-rose-300 uppercase tracking-widest">¿Qué necesita morir hoy? (Hábito, orgullo, culpa...)</label>
+                            <textarea class="w-full bg-white/10 border border-white/20 p-5 rounded-3xl text-sm focus:border-rose-500 outline-none transition-all placeholder:text-white/20" rows="2" placeholder="Escribe aquí..."></textarea>
+                        </div>
+                        <div class="space-y-3">
+                            <label class="text-[9px] font-black text-rose-300 uppercase tracking-widest">¿Confías en Su bisturí de amor?</label>
+                            <div class="flex gap-3">
+                                <button class="flex-1 py-4 rounded-2xl bg-white/10 border border-white/20 text-[10px] font-black uppercase tracking-widest hover:bg-rose-600 transition-all active:scale-95">Sí, confío</button>
+                                <button class="flex-1 py-4 rounded-2xl bg-white/10 border border-white/20 text-[10px] font-black uppercase tracking-widest hover:bg-rose-600 transition-all active:scale-95">Ayúdame</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="showMoment('route')" class="btn-primary">Proceder a la Renovación</button>
+            </div>
+        </section>
+
+        <!-- RUTA DEL CORAZÓN (Puzzle Experience) -->
+        <section id="moment-route" class="moment-section">
+            <div class="text-center mb-10">
+                <div class="puzzle-badge">Momento 04</div>
+                <h2 class="text-3xl font-black mt-2 dark:text-rose-100">Renuévalo con el Espíritu</h2>
+                <p class="text-xs text-slate-500 dark:text-rose-100/50 mt-2 px-8">Toca las piezas para desarmar y renovar cada área.</p>
+            </div>
+
+            <div class="glass-card p-8 min-h-[500px] flex items-center justify-center relative overflow-hidden" style="background-image: linear-gradient(var(--bg-overlay), var(--bg-overlay)), url('https://i.imgur.com/Fd36QoZ.jpeg'); background-size: cover; background-position: center;">
+                
+                <div class="relative w-80 h-80 floating-piece">
+                    <svg viewBox="0 0 200 200" fill="none" class="w-full h-full drop-shadow-2xl">
+                        <!-- LEFT SIDE PIECES -->
+                        <path id="piece-renovacion" class="puzzle-piece" onclick="openStage('renovacion')" 
+                              d="M100 40 C85 30 70 20 50 20 C20 20 10 35 5 55 L50 80 C65 80 65 60 80 60 L100 60 Z" 
+                              fill="#d97706" fill-opacity="0.2" stroke="#d97706" stroke-width="1.5"/>
+                        
+                        <path id="piece-identidad" class="puzzle-piece" onclick="openStage('identidad')" 
+                              d="M5 55 C0 75 0 95 10 115 L60 115 C60 100 80 100 80 115 L100 115 V60 L80 60 C65 60 65 80 50 80 L5 55 Z" 
+                              fill="#9d174d" fill-opacity="0.2" stroke="#9d174d" stroke-width="1.5"/>
+
+                        <path id="piece-paz" class="puzzle-piece" onclick="openStage('paz')" 
+                              d="M10 115 C20 140 50 165 95 185 L100 180 V115 L80 115 C80 100 60 100 60 115 L10 115 Z" 
+                              fill="#0369a1" fill-opacity="0.2" stroke="#0369a1" stroke-width="1.5"/>
+
+                        <!-- RIGHT SIDE PIECES -->
+                        <path id="piece-sanidad" class="puzzle-piece" onclick="openStage('sanidad')" 
+                              d="M100 40 C115 30 130 20 150 20 C180 20 190 35 195 55 L150 80 C135 80 135 60 120 60 L100 60 Z" 
+                              fill="#be123c" fill-opacity="0.2" stroke="#be123c" stroke-width="1.5"/>
+                        
+                        <path id="piece-proposito" class="puzzle-piece" onclick="openStage('proposito')" 
+                              d="M195 55 C200 75 200 95 190 115 L140 115 C140 100 120 100 120 115 L100 115 V60 L120 60 C135 60 135 80 150 80 L195 55 Z" 
+                              fill="#15803d" fill-opacity="0.2" stroke="#15803d" stroke-width="1.5"/>
+
+                        <path id="piece-perdon" class="puzzle-piece" onclick="openStage('perdon')" 
+                              d="M190 115 C180 140 150 165 105 185 L100 180 V115 L120 115 C120 100 140 100 140 115 L190 115 Z" 
+                              fill="#7e22ce" fill-opacity="0.2" stroke="#7e22ce" stroke-width="1.5"/>
+
+                        <!-- Center Piece (Fortaleza) -->
+                        <circle id="piece-fortaleza" class="puzzle-piece" onclick="openStage('fortaleza')" 
+                                cx="100" cy="100" r="25" fill="#4338ca" fill-opacity="0.3" stroke="#4338ca" stroke-width="2"/>
+                    </svg>
+
+                    <!-- 7 Labels strategically placed -->
+                    <div class="hotspot-container" style="top: 15%; left: 5%;"><span class="hotspot-label" onclick="openStage('renovacion')">Renovación</span></div>
+                    <div class="hotspot-container" style="top: 15%; right: 5%;"><span class="hotspot-label" onclick="openStage('sanidad')">Sanidad</span></div>
+                    <div class="hotspot-container" style="top: 45%; left: -10%;"><span class="hotspot-label" onclick="openStage('identidad')">Identidad</span></div>
+                    <div class="hotspot-container" style="top: 45%; right: -10%;"><span class="hotspot-label" onclick="openStage('proposito')">Propósito</span></div>
+                    <div class="hotspot-container" style="bottom: 10%; left: 0%;"><span class="hotspot-label" onclick="openStage('paz')">Paz</span></div>
+                    <div class="hotspot-container" style="bottom: 10%; right: 0%;"><span class="hotspot-label" onclick="openStage('perdon')">Perdón</span></div>
+                    <div class="hotspot-container" style="top: 50%; left: 50%; transform: translate(-50%, -50%);"><span class="hotspot-label" onclick="openStage('fortaleza')">Fortaleza</span></div>
+                </div>
+
+                <!-- Immersive Overlay -->
+                <div id="stageOverlay">
+                    <div class="flex justify-between items-center mb-8">
+                        <div id="overlayHeader"></div>
+                        <button onclick="closeStage()" class="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-lg active:scale-90 transition-all border border-rose-100">
+                            <svg class="w-6 h-6 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                    <div id="overlayBody" class="overflow-y-auto pr-2 no-scrollbar pb-40"></div>
+                </div>
+            </div>
+
+            <div class="mt-12">
+                <button onclick="showMoment('prayer')" class="btn-primary">Finalizar y Armar</button>
+            </div>
+        </section>
+
+        <!-- ORACIÓN FINAL -->
+        <section id="moment-prayer" class="moment-section">
+            <div class="glass-card p-12 text-center space-y-10 border-rose-200">
+                <div class="w-24 h-24 bg-rose-600 rounded-[40px] flex items-center justify-center mx-auto text-white shadow-2xl">
+                    <svg class="w-12 h-12" fill="currentColor" viewBox="0 0 24 24"><path d="M20,10V6h-4c0-2.21-1.79-4-4-4S8,3.79,8,6H4v4c2.21,0,4,1.79,4,4s-1.79,4-4,4v4h4c0-2.21,1.79-4,4-4s4,1.79,4,4h4v-4 c-2.21,0-4-1.79-4-4S17.79,10,20,10z"/></svg>
+                </div>
+                <div class="bible-font text-2xl italic leading-relaxed text-rose-950 dark:text-rose-100 text-justify">
+                    <p>"Señor, hoy desarmo mi corazón ante ti. Gracias por cada pieza de mi vida. Renuévalas con tu Espíritu y vuelve a armar mi ser para tu gloria. Amén."</p>
+                </div>
+                <div class="text-[10px] font-black uppercase tracking-[0.4em] opacity-40 dark:text-rose-300">La Casa de Juanita • 03 de Mayo</div>
+                <button class="w-full bg-slate-900 dark:bg-rose-600 text-white font-black py-6 rounded-[32px] shadow-2xl active:scale-95 transition-all" onclick="location.reload()">Terminar Devocional</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Nav -->
+    <nav class="fixed bottom-0 left-0 right-0 glass-card rounded-none border-b-0 border-x-0 bg-white/95 z-[2000] safe-bottom shadow-lg backdrop-blur-xl">
+        <div class="max-w-md mx-auto flex justify-between px-10 py-5">
+            <button onclick="showMoment('intro')" id="nav-intro" class="text-rose-600"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011-1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg></button>
+            <button onclick="showMoment(1)" id="nav-1" class="text-slate-300 font-black text-xs px-2">I</button>
+            <button onclick="showMoment(2)" id="nav-2" class="text-slate-300 font-black text-xs px-2">II</button>
+            <button onclick="showMoment(3)" id="nav-3" class="text-slate-300 font-black text-xs px-2">III</button>
+            <button onclick="showMoment(4)" id="nav-4" class="text-slate-300 font-black text-xs px-2">IV</button>
+            <button onclick="showMoment('route')" id="nav-route" class="text-slate-300"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"></path></svg></button>
+        </div>
+    </nav>
+
+    <script>
+        const stageData = {
+            sanidad: { title: "Pieza: Sanidad", reseña: "Reconocer nuestras heridas es el primer paso hacia la libertad. Dios no ignora tu dolor; Él se acerca para vendar lo que está roto.", verses: [
+                { ref: "Salmo 147:3 (NTV)", text: "«Él sana a los de corazón quebrantado y venda sus heridas»." },
+                { ref: "Jeremías 30:17 (NTV)", text: "«Te devolveré la salud y sanaré tus heridas —dice el SEÑOR—...»" }
+            ]},
+            renovacion: { title: "Pieza: Renovación", reseña: "Dios no solo repara lo viejo, Él crea algo completamente nuevo. Su gracia transforma nuestra naturaleza.", verses: [
+                { ref: "Ezequiel 36:26 (NTV)", text: "«Les daré un corazón nuevo y pondré un espíritu nuevo dentro de ustedes...»" },
+                { ref: "2 Corintios 5:17 (NTV)", text: "«Esto significa que todo el que pertenece a Cristo se ha convertido en una persona nueva. La vida antigua ha pasado; ¡una nueva vida ha comenzado!»" }
+            ]},
+            fortaleza: { title: "Pieza: Fortaleza", reseña: "Incluso en los momentos de mayor escasez espiritual, Dios promete ser nuestra fuente inagotable.", verses: [
+                { ref: "Isaías 58:11 (NTV)", text: "«El SEÑOR los guiará continuamente, les dará agua cuando tengan sed y restaurará sus fuerzas...»" }
+            ]},
+            perdon: { title: "Pieza: Perdón", reseña: "El perdón libera el peso que el corazón no fue diseñado para cargar. Es el aire que permite al espíritu respirar.", verses: [
+                { ref: "Colosenses 3:13 (NTV)", text: "«Sean comprensivos con las faltas de los demás y perdonen a todo el que los ofenda. Recuerden que el Señor los perdonó a ustedes, así que ustedes deben perdonar a otros»." }
+            ]},
+            identidad: { title: "Pieza: Identidad", reseña: "Descubrir quiénes somos en Dios nos da la seguridad para caminar sin temor al rechazo.", verses: [
+                { ref: "1 Juan 3:1 (NTV)", text: "«Miren con cuánto amor nos ama nuestro Padre que nos llama sus hijos, ¡y eso es lo que somos!»" }
+            ]},
+            paz: { title: "Pieza: Paz", reseña: "La paz no es la ausencia de problemas, sino la presencia de Dios en medio de ellos.", verses: [
+                { ref: "Juan 14:27 (NTV)", text: "«Les dejo un regalo: paz en la mente y en el corazón. La paz que yo doy es un regalo que el mundo no puede dar...»" }
+            ]},
+            proposito: { title: "Pieza: Propósito", reseña: "Un corazón renovado late al ritmo de los sueños de Dios. Tienes una misión eterna.", verses: [
+                { ref: "Jeremías 29:11 (NTV)", text: "«Pues yo sé los planes que tengo para ustedes —dice el SEÑOR—. Son planes para lo bueno y no para lo malo, para darles un futuro y una esperanza»." }
+            ]}
+        };
+
+        function openStage(id) {
+            const stage = stageData[id];
+            document.querySelectorAll('.puzzle-piece').forEach(p => p.classList.remove('active'));
+            document.getElementById('piece-' + id).classList.add('active');
+            
+            document.getElementById('overlayHeader').innerHTML = `<h3 class="text-2xl font-black text-rose-950">${stage.title}</h3>`;
+            document.getElementById('overlayBody').innerHTML = `
+                <p class="text-sm text-slate-500 mb-8 italic text-justify leading-relaxed border-l-4 border-rose-500 pl-4">${stage.reseña}</p>
+                <div class="space-y-4">
+                    ${stage.verses.map(v => `
+                        <div class="verse-accordion dark:bg-white/5" onclick="this.classList.toggle('open')">
+                            <div class="verse-header">
+                                <span class="text-[10px] font-black uppercase tracking-widest text-rose-600 dark:text-rose-400">${v.ref}</span>
+                                <svg class="w-4 h-4 text-rose-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7"></path></svg>
+                            </div>
+                            <div class="verse-body bible-font text-base text-slate-700 dark:text-rose-100/80 italic leading-relaxed">${v.text}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('stageOverlay').style.display = 'flex';
+        }
+
+        function closeStage() {
+            document.getElementById('stageOverlay').style.display = 'none';
+            document.querySelectorAll('.puzzle-piece').forEach(p => p.classList.remove('active'));
+        }
+
+        function showMoment(id) {
+            document.querySelectorAll('.moment-section').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(id === 'intro' ? 'moment-intro' : 'moment-' + id);
+            if (target) { target.classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+            const progress = { 'intro': 15, '1': 35, '2': 50, '3': 65, '4': 80, 'route': 92, 'prayer': 100 }[id];
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.querySelectorAll('nav button').forEach(btn => btn.style.color = '#cbd5e1');
+            const activeNav = document.getElementById('nav-' + id);
+            if (activeNav) activeNav.style.color = 'var(--accent)';
+        }
+
+        function toggleTheme() { 
+            document.documentElement.classList.toggle('dark'); 
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        }
+        
+        // Init theme
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+
+        function toggleSound() {
+            const v = document.getElementById('introVideo');
+            const wave = document.getElementById('soundWave');
+            if (v.muted) {
+                v.muted = false;
+                v.play();
+                wave.classList.remove('hidden');
+            } else {
+                v.muted = true;
+                wave.classList.add('hidden');
+            }
+        }
+
+        // Start muted by default to ensure autoplay works, let user unmute
+        document.addEventListener('DOMContentLoaded', () => {
+            const v = document.getElementById('introVideo');
+            if (v) v.muted = true;
+        });
+    </script>
+</body>
+</html>
